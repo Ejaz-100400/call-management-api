@@ -4,9 +4,10 @@ import { formatIstTimestamp, parseIstTimestamp } from '../common/timezone.util';
 
 const logger = new Logger('OutboundCallSync');
 
-interface ExotelCallRecord {
+export interface ExotelCallRecord {
   Sid: string;
   DateCreated: string;
+  EndTime: string | null;
   To: string;
   From: string;
   PhoneNumber: string;
@@ -26,7 +27,7 @@ interface ExotelCallsPage {
  * page's cursor. `afterCursor` is the raw "After=..." token value Exotel's
  * own NextPageUri carries -- opaque to us, just round-tripped.
  */
-async function fetchCallsPage(dateFrom: Date, dateTo: Date, afterCursor?: string): Promise<ExotelCallsPage> {
+export async function fetchCallsPage(dateFrom: Date, dateTo: Date, afterCursor?: string): Promise<ExotelCallsPage> {
   const accountSid = process.env.EXOTEL_ACCOUNT_SID;
   const apiKey = process.env.EXOTEL_API_KEY;
   const apiToken = process.env.EXOTEL_API_TOKEN;
@@ -55,7 +56,7 @@ async function fetchCallsPage(dateFrom: Date, dateTo: Date, afterCursor?: string
   return (await res.json()) as ExotelCallsPage;
 }
 
-function extractAfterCursor(nextPageUri: string | null): string | undefined {
+export function extractAfterCursor(nextPageUri: string | null): string | undefined {
   if (!nextPageUri) return undefined;
   const match = nextPageUri.match(/[?&]After=([^&]+)/);
   return match ? decodeURIComponent(match[1]) : undefined;
